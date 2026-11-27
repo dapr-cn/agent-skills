@@ -254,7 +254,7 @@ export function buildPlan(ctx, verdict, { now = Date.now() } = {}) {
     targetCommit: workLocal.ok ? workLocal.out : null,
     head: `${forkOwner}:${ctx.workBranch}`,
     commands: [
-      `gh pr create --repo ${upstreamRepo} --base ${ctx.fork.upstreamBranch} --head ${forkOwner}:${ctx.workBranch} --title-file ${outDir}/title.txt --body-file ${outDir}/body.md`,
+      `gh pr create --repo ${upstreamRepo} --base ${ctx.fork.upstreamBranch} --head ${forkOwner}:${ctx.workBranch} --title "$(cat ${outDir}/title.txt)" --body-file ${outDir}/body.md`,
     ],
   });
   plan.steps = steps;
@@ -331,7 +331,7 @@ export function runStep(ctx, plan, s) {
   }
   if (s.id === "B5") {
     if (!ctx.out) return { ok: false, log, error: "B5 needs --out with the PR text from B3" };
-    const r = run("gh", ["pr", "create", "--repo", githubRepo(ctx.fork.upstreamUrl) ?? ctx.fork.upstreamUrl, "--base", ctx.fork.upstreamBranch, "--head", s.head, "--title-file", path.join(ctx.out, "title.txt"), "--body-file", path.join(ctx.out, "body.md")], forkCwd);
+    const r = run("gh", ["pr", "create", "--repo", githubRepo(ctx.fork.upstreamUrl) ?? ctx.fork.upstreamUrl, "--base", ctx.fork.upstreamBranch, "--head", s.head, "--title", readFileSync(path.join(ctx.out, "title.txt"), "utf8").trim(), "--body-file", path.join(ctx.out, "body.md")], forkCwd);
     return r.status === 0 ? { ok: true, log, report: { pr: (r.stdout ?? "").trim() } } : fail(r, "B5 gh pr create");
   }
   if (s.argv) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { apply, buildContext } from "../../dapr-docs-upstream-pr/scripts/upstream-pr.mjs";
 import { fakeExec, git, snapshotTree, tmpDir, write } from "../_fixtures/mono.mjs";
@@ -168,6 +168,10 @@ test("B4 and B5 each need their own confirmation, and B5 opens the PR against th
   assert.ok(gh);
   assert.equal(gh.args[gh.args.indexOf("--base") + 1], "v1.18");
   assert.equal(gh.args[gh.args.indexOf("--head") + 1].endsWith(":translations-v1.18"), true);
+  // gh has no --title-file: the title text from B3 is passed with --title
+  assert.equal(gh.args.includes("--title-file"), false);
+  assert.equal(gh.args[gh.args.indexOf("--title") + 1], readFileSync(path.join(fx.root, "pr", "title.txt"), "utf8").trim());
+  assert.equal(gh.args[gh.args.indexOf("--body-file") + 1], path.join(fx.root, "pr", "body.md"));
   // the fixture upstream is a local path, so --repo falls back to it; a github URL maps to owner/repo (see githubRepo test)
   assert.equal(gh.args[gh.args.indexOf("--repo") + 1], fx.upBare);
 });
