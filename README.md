@@ -17,3 +17,7 @@ The skill was copied from the `doc-translation` skill of `newbe36524/personal-ag
 ```bash
 npm test
 ```
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
